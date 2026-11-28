@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Activate Your Next: Capacity for Change Assessment</title>
+  <meta name="description" content="A 100-question Capacity for Change assessment by Marcus Murray. Your answers stay on your device. You leave with a roadmap.">
+  <meta name="author" content="Marcus Murray">
+  <meta name="theme-color" content="#1f3b31">
+  <meta name="color-scheme" content="light">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Your Next">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="chrome no-print" id="chrome">
+    <header class="top">
+      <div>
+        <p class="brand">Activate Your Next</p>
+        <p class="by">Marcus Murray</p>
+      </div>
+      <p class="streak-chip" id="streak-chip">Day streak</p>
+    </header>
+    <div id="progress" hidden></div>
+  </div>
+  <main id="main" tabindex="-1">
+    <h1>Activate Your Next</h1>
+    <p>Loading your assessment…</p>
+  </main>
+  <footer class="site-foot no-print">
+    <p>Activate Your Next · An assessment by Marcus Murray</p>
+    <p>Your answers stay on this device. Nothing is sent anywhere.</p>
+  </footer>
+  <div id="live" class="visually-hidden" aria-live="polite"></div>
+  <dialog id="confirm">
+    <form method="dialog">
+      <p id="confirm-text"></p>
+      <div class="end-actions">
+        <button class="btn secondary" type="submit" value="no">Keep my answers</button>
+        <button class="btn" type="submit" value="yes" id="confirm-yes">Clear them</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="share">
+    <form method="dialog">
+      <canvas id="card" width="1080" height="1350"></canvas>
+      <p id="share-words"></p>
+      <div class="end-actions">
+        <button class="btn" type="button" id="download-card">Save image</button>
+        <button class="btn secondary" type="button" id="native-share">Share</button>
+        <button class="btn secondary" type="button" id="copy-words">Copy words</button>
+        <button class="btn secondary" type="submit" value="close">Close</button>
+      </div>
+    </form>
+  </dialog>
+  <noscript>
+    <p>This assessment needs JavaScript. When it runs, every answer stays on your device and nothing is sent anywhere.</p>
+  </noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

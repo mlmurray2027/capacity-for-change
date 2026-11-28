@@ -1,0 +1,9 @@
+{
+  "name": "activate-your-next",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/scoring.test.js",
+    "start": "python3 -m http.server 4173 --bind 127.0.0.1"
+  }
+}
