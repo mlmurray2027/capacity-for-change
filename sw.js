@@ -1,4 +1,4 @@
-const CACHE = "activate-your-next-v6";
+const CACHE = "activate-your-next-v7";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
