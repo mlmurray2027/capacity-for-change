@@ -17,7 +17,7 @@ import { plate, livingPath, sunMark } from "./art.js";
 
 const KEY = "activate-your-next-capacity-v1";
 const BOOKING_URL = "";
-const SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbyauAr5i8kOoxm0yWaA8FJ7o5uRB8U5jsMvcAwNqA1kjxuGG87updcXmHEC-DuYNSzD/exec";
+const SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbyvoX-1cRBtaDCLapFtFWvnfjY1vPwiMp60yKRowvom8xNwvkrX2wn6IzuEmpea-sETZg/exec";
 const HONORS = [3, 7, 14, 21, 30];
 
 const main = document.getElementById("main");
