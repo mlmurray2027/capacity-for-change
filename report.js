@@ -271,7 +271,9 @@ function roadmap(result, extras) {
       actions: [
         ["d90-1", `Choose one path from your 3 × 3 and write a 6-month goal tied to "${labels.goal}".`],
         ["d90-2", "Find accountability that fits you: a mentor, a small group, or a weekly check-in partner."],
-        ["d90-3", "Retake this assessment and compare your Capacity for Change Index. Book a 15-minute conversation to talk through your next step."],
+        ["d90-3", result.cciRounded >= 75
+          ? "Retake this assessment and compare your Capacity for Change Index. Book a 15-minute conversation to talk through your next step."
+          : "Retake this assessment and compare your Capacity for Change Index."],
       ],
     },
   ];
@@ -302,9 +304,12 @@ export function renderReport(result, extras = {}) {
   const dateLabel = extras.dateLabel || "";
   const previous = extras.previous;
   const booking = safeHttp(extras.bookingUrl);
-  const bookControl = booking
-    ? `<a class="btn" href="${esc(booking)}" target="_blank" rel="noopener noreferrer">Book a free 15-minute conversation</a>`
-    : `<button class="btn" type="button" data-action="book">Book a free 15-minute conversation</button>`;
+  const meeting = result.cciRounded >= 75;
+  const bookControl = !meeting
+    ? ""
+    : booking
+      ? `<a class="btn" href="${esc(booking)}" target="_blank" rel="noopener noreferrer">Book a free 15-minute conversation</a>`
+      : `<button class="btn" type="button" data-action="book">Book a free 15-minute conversation</button>`;
   const beyond = extras.planDay > 90
     ? `<p class="callout">Your first 90 days are complete. Retake the assessment when you want a fresh number, and keep the habits that held.</p>`
     : extras.planDay
@@ -421,5 +426,6 @@ export function renderReport(result, extras = {}) {
 export function summaryText(result, dateLabel) {
   const name = result.context.name ? `${result.context.name}\n` : "";
   const gift = result.topTag ? result.topTag.report : "Still taking shape";
-  return `${name}ActivateYourNext — Capacity for Change\n${dateLabel}\nCapacity for Change: ${result.cciRounded} (${result.cciLabel})\nStrongest gift: ${gift}\n${result.strongest}\nI would like a 15-minute conversation with Mr. Murray.\nThis number is a fit estimate, not a promise of income.`;
+  const invite = result.cciRounded >= 75 ? "\nI would like a 15-minute conversation with Mr. Murray." : "";
+  return `${name}ActivateYourNext — Capacity for Change\n${dateLabel}\nCapacity for Change: ${result.cciRounded} (${result.cciLabel})\nStrongest gift: ${gift}\n${result.strongest}${invite}\nThis number is a fit estimate, not a promise of income.`;
 }

@@ -1,6 +1,6 @@
 import { PARTS, QUESTIONS, QUESTION_BY_ID } from "./data/questions.js";
 import { scoreAssessment } from "./data/scoring.js";
-import { renderReport, summaryText, esc } from "./report.js";
+import { renderReport, summaryText, esc, safeHttp } from "./report.js";
 import {
   PAUSE_LINES,
   PRACTICES,
@@ -17,6 +17,8 @@ import { plate, livingPath, sunMark } from "./art.js";
 
 const KEY = "activate-your-next-capacity-v1";
 const BOOKING_URL = "";
+// Web app URL from the score sheet. Empty until that sheet is deployed.
+const SHEET_ENDPOINT = "";
 const HONORS = [3, 7, 14, 21, 30];
 
 const main = document.getElementById("main");
@@ -35,6 +37,8 @@ function fresh() {
   return {
     v: 1,
     name: "",
+    email: "",
+    sentScores: {},
     answers: {},
     screen: "home",
     part: 0,
@@ -71,6 +75,8 @@ function load() {
 function hydrate(data) {
   const next = fresh();
   next.name = typeof data.name === "string" ? data.name.slice(0, 40) : "";
+  next.email = cleanEmail(data.email);
+  next.sentScores = data.sentScores && typeof data.sentScores === "object" ? data.sentScores : {};
   next.screen = data.screen || "home";
   next.part = Number.isInteger(data.part) ? data.part : 0;
   next.pauseAfter = Number.isInteger(data.pauseAfter) ? data.pauseAfter : 0;
@@ -149,6 +155,59 @@ function allAnswered() {
 
 function cleanName(value) {
   return value.replace(/[\u0000-\u001F]/g, "").replace(/\s+/g, " ").trim().slice(0, 40);
+}
+
+function cleanEmail(value) {
+  const email = String(value || "").trim().slice(0, 120);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "";
+  return email;
+}
+
+function emailField() {
+  return `<label class="name-field"><span>Email</span>
+      <input id="email" type="email" maxlength="120" autocomplete="email" inputmode="email" spellcheck="false" required>
+    </label>
+    <p class="quiet">Your answers stay on this device. Your email is kept with your Capacity for Change number.</p>`;
+}
+
+function takeEmail() {
+  const input = document.getElementById("email");
+  if (!input) return state.email;
+  const email = cleanEmail(input.value);
+  if (email) state.email = email;
+  return state.email && cleanEmail(state.email) ? state.email : "";
+}
+
+function requireEmail() {
+  if (takeEmail()) return true;
+  const input = document.getElementById("email");
+  announce("Add an email address so your number can be saved.");
+  if (input) input.focus();
+  return false;
+}
+
+function recordScore(result) {
+  const endpoint = safeHttp(SHEET_ENDPOINT);
+  if (!endpoint || !state.email || !result) return;
+  const key = `${state.attemptId}|${state.email}|${result.cciRounded}`;
+  if (state.sentScores[key]) return;
+  state.sentScores[key] = true;
+  save();
+  const body = JSON.stringify({
+    email: state.email,
+    score: result.cciRounded,
+    label: result.cciLabel,
+    at: new Date().toISOString(),
+  });
+  fetch(endpoint, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body,
+  }).catch(() => {
+    delete state.sentScores[key];
+    save();
+  });
 }
 
 function formatDate(ms) {
@@ -294,11 +353,12 @@ function homeScreen() {
       <ol class="rules">
         <li>There are no wrong answers. Answer as you are today, not as you wish you were.</li>
         <li>Your first honest answer is usually the right one.</li>
-        <li>Your answers stay on your device. Nothing is sent anywhere.</li>
+        <li>Your answers stay on your device. Your email is kept with your Capacity for Change number.</li>
       </ol>
       <label class="name-field"><span>First name, if you want it on your roadmap</span>
         <input id="name" type="text" maxlength="40" autocomplete="given-name" spellcheck="false">
       </label>
+      ${emailField()}
       <div class="actions"><button class="btn" type="button" data-action="begin">Begin</button></div>
       ${stonesHtml()}
       <p class="quiet">Fourteen short parts. Finish today, or take one part a day. Your place is saved on this device. A new note is here each morning.</p>
@@ -319,6 +379,7 @@ function homeScreen() {
     ${livingPath(countAnswers(state.answers) / 100)}
     <h1 id="greet"></h1>
     <p>${esc(resume)}</p>
+    ${emailField()}
     ${weekHtml()}
     ${stonesHtml()}
     <p class="quiet">${count ? `${count} day${count === 1 ? "" : "s"} in a row.` : "Show up today and the count begins again."} Best: ${state.bestStreak || 0}.</p>
@@ -333,7 +394,7 @@ function homeScreen() {
       <ol class="rules">
         <li>There are no wrong answers. Answer as you are today, not as you wish you were.</li>
         <li>Your first honest answer is usually the right one.</li>
-        <li>Your answers stay on your device. Nothing is sent anywhere.</li>
+        <li>Your answers stay on your device. Your email is kept with your Capacity for Change number.</li>
       </ol>
     </details>
     <p class="quiet">On a phone: Share, then Add to Home Screen, so tomorrow's note is one tap away.</p>
@@ -423,11 +484,18 @@ function reportScreen() {
   if (!state.completedAt) state.completedAt = Date.now();
   remember(result);
   save();
+  recordScore(result);
   const previous = previousSummary();
   const planDay = state.completedAt ? planDayNumber(state.completedAt, new Date()) : null;
   const phase = planDay ? planPhase(planDay) : null;
   const arrival = `${plate("art/open-door.jpg", "An open wooden door with morning light and a path beyond.", "This roadmap is yours to keep, print, or share.")}${livingPath(1)}`;
-  return arrival + renderReport(result, {
+  const ask = state.email ? "" : `<form class="return-card no-print" data-email-form>
+      <p class="eyebrow">Your number</p>
+      <p>Add your email so this Capacity for Change number can be saved.</p>
+      ${emailField()}
+      <button class="btn" type="submit">Save my email with my number</button>
+    </form>`;
+  return arrival + ask + renderReport(result, {
     dateLabel: formatDate(state.completedAt),
     planDay,
     phaseId: phase && phase.id !== "beyond" ? phase.id : planDay > 90 ? "beyond" : "",
@@ -457,15 +525,15 @@ function practiceScreen() {
 
 function bookScreen() {
   const result = currentResult();
-  if (!result) {
-    return `<h1>Finish the roadmap first</h1>
-      <p>The 15-minute conversation is better once your number and your path are on the page.</p>
-      <button class="btn" type="button" data-action="continue">Continue the assessment</button>`;
+  if (!result || result.cciRounded < 75) {
+    return `<h1>Your roadmap is the next step</h1>
+      <p>Your answers are saved on this device. The roadmap is yours to use, print, and return to.</p>
+      <button class="btn" type="button" data-action="continue">Back to my roadmap</button>`;
   }
   return `${plate("art/evening-lantern.jpg", "A lit lantern on a wooden table beside a blank page.", "Bring your number, your path, and one real question.")}
     <h1>A free 15-minute conversation</h1>
     <p>Bring three things: your Capacity for Change number, the path at the top of your roadmap, and one question you actually want answered.</p>
-    <p>Your answers never leave this device, so have this page open when you talk. Nothing here is sent anywhere. If you copy the summary, it stays on your clipboard until you paste it somewhere you choose.</p>
+    <p>Your answers stay on this device, so have this page open when you talk. Copying the summary only places it on your clipboard.</p>
     <div class="actions">
       <button class="btn" type="button" data-action="copy-summary">Copy my summary</button>
       <button class="btn secondary" type="button" data-action="back">Back to the roadmap</button>
@@ -488,6 +556,8 @@ function renderScreen() {
   main.innerHTML = (screens[state.screen] || homeScreen)();
   const name = document.getElementById("name");
   if (name) name.value = state.name;
+  const email = document.getElementById("email");
+  if (email && state.email) email.value = state.email;
   const greet = document.getElementById("greet");
   if (greet) greet.textContent = state.name ? `Welcome back, ${state.name}` : "Welcome back";
   for (const [id, index] of Object.entries(state.answers)) {
@@ -526,6 +596,7 @@ function render() {
 function onBegin() {
   const input = document.getElementById("name");
   if (input) state.name = cleanName(input.value);
+  if (!requireEmail()) return;
   markToday();
   go("part", { part: 0 });
 }
@@ -588,6 +659,7 @@ function onContinue() {
     if (next) next.focus();
     return;
   }
+  if (state.screen === "home" && !requireEmail()) return;
   if (allAnswered()) go("report");
   else go("part", { part: firstGap() });
 }
@@ -868,13 +940,17 @@ main.addEventListener("click", (event) => {
   else if (action === "retake") retake();
   else if (action === "restore") restore();
   else if (action === "print") window.print();
-  else if (action === "book") go("book");
+  else if (action === "book") {
+    const result = currentResult();
+    if (result && result.cciRounded >= 75) go("book");
+  }
   else if (action === "practice") go("practice");
   else if (action === "showed-up") {
     markToday();
     save();
     render();
   } else if (action === "trail") {
+    if (!requireEmail()) return;
     const part = Number(button.dataset.part);
     if (partStatus(part) !== "locked") go("part", { part });
   } else if (action === "dismiss-honor") {
@@ -888,6 +964,15 @@ main.addEventListener("click", (event) => {
 });
 
 main.addEventListener("submit", (event) => {
+  if (event.target.matches("[data-email-form]")) {
+    event.preventDefault();
+    if (!requireEmail()) return;
+    save();
+    const result = currentResult();
+    if (result) recordScore(result);
+    render();
+    return;
+  }
   if (!event.target.matches("[data-part-form]")) return;
   event.preventDefault();
   onNext();
@@ -931,9 +1016,17 @@ main.addEventListener("input", (event) => {
 });
 
 main.addEventListener("focusout", (event) => {
-  if (event.target.id !== "name") return;
-  state.name = cleanName(event.target.value);
-  event.target.value = state.name;
+  if (event.target.id === "name") {
+    state.name = cleanName(event.target.value);
+    event.target.value = state.name;
+    save();
+    return;
+  }
+  if (event.target.id !== "email") return;
+  const email = cleanEmail(event.target.value);
+  if (!email) return;
+  state.email = email;
+  event.target.value = email;
   save();
 });
 

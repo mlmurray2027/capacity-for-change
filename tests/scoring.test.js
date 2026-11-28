@@ -222,6 +222,16 @@ assert(!scoreAssessment(zeros()).honesty, "low answers are not the honesty patte
 
 const named = scoreAssessment(hands, { name: '<Ada>' });
 const namedHtml = renderReport(named, { dateLabel: "November 28, 2026" });
+const highHtml = renderReport(scoreAssessment(tops()), {});
+const lowHtml = renderReport(scoreAssessment(zeros()), {});
+assert(scoreAssessment(tops()).cciRounded >= 75, "top answers reach 75");
+assert(scoreAssessment(zeros()).cciRounded < 75, "low answers stay under 75");
+assert(highHtml.includes("Book a free 15-minute conversation"), "meeting shows at 75 or above");
+assert(highHtml.includes("Book a 15-minute conversation"), "roadmap invitation shows at 75 or above");
+assert(!lowHtml.includes("15-minute"), "meeting stays hidden below 75");
+assert(lowHtml.includes("Your Next Roadmap"), "roadmap stays below 75");
+assert(lowHtml.includes("Your 30/60/90-day roadmap"), "plan stays below 75");
+
 assert(namedHtml.includes("&lt;Ada&gt;"), "name is escaped");
 assert(!namedHtml.includes("<Ada>"), "raw name is not injected");
 assert(esc(`<img "x">`) === "&lt;img &quot;x&quot;&gt;", "escape helper");
