@@ -13,6 +13,7 @@ import {
   planDayNumber,
   planPhase,
 } from "./data/stickiness.js";
+import { plate, livingPath, sunMark } from "./art.js";
 
 const KEY = "activate-your-next-capacity-v1";
 const BOOKING_URL = "";
@@ -205,9 +206,8 @@ function go(screen, extra = {}) {
 function renderStreak() {
   const chip = document.getElementById("streak-chip");
   const count = streakCount(state.streakDates, todayKey());
-  if (count) chip.textContent = `${count}-day streak`;
-  else if (state.bestStreak) chip.textContent = "Streak paused";
-  else chip.textContent = "Day streak";
+  const label = count ? `${count}-day streak` : state.bestStreak ? "Streak paused" : "Day streak";
+  chip.innerHTML = `<span class="sun">${sunMark()}</span><span>${label}</span>`;
 }
 
 function renderProgress() {
@@ -244,6 +244,12 @@ function weekHtml() {
     .join("")}</ol>`;
 }
 
+function stonesHtml() {
+  return `<ol class="stones no-print" aria-hidden="true">${PARTS.map((part, index) => {
+    return `<li class="${partStatus(index)}"><span>${part.id}</span></li>`;
+  }).join("")}</ol>`;
+}
+
 function trailHtml() {
   return `<ol class="trail">${PARTS.map((part, index) => {
     const status = partStatus(index);
@@ -278,7 +284,9 @@ function homeScreen() {
   const note = noteForDate(new Date());
   const count = streakCount(state.streakDates, todayKey());
   if (isFresh()) {
-    return `<p class="eyebrow">Marcus Murray</p>
+    return `${plate("art/dawn-path.jpg", "A person walking a dirt path through green hills toward the sunrise.", "The next season starts with one honest step.")}
+      ${livingPath(0)}
+      <p class="eyebrow">Marcus Murray</p>
       <h1>Activate Your Next</h1>
       <p class="deck">100-Question Capacity for Change Assessment</p>
       <p>This is a 100-question look at your capacity for change, for the years when a traditional job no longer fits the whole of you.</p>
@@ -293,7 +301,8 @@ function homeScreen() {
         <input id="name" type="text" maxlength="40" autocomplete="given-name" spellcheck="false">
       </label>
       <div class="actions"><button class="btn" type="button" data-action="begin">Begin</button></div>
-      <p class="quiet">You can finish today, or take one part a day. Your place is saved on this device. A new note is here each morning.</p>
+      ${stonesHtml()}
+      <p class="quiet">Fourteen short parts. Finish today, or take one part a day. Your place is saved on this device. A new note is here each morning.</p>
       <section class="note-card">
         <p class="eyebrow">Today's note</p>
         <p class="note-line">${esc(note)}</p>
@@ -307,10 +316,13 @@ function homeScreen() {
   const resume = done
     ? "Your roadmap is ready."
     : `Part ${firstGap() + 1} is waiting. About ${minutes} minute${minutes === 1 ? "" : "s"} if you keep a steady pace.`;
-  return `<p class="eyebrow">Marcus Murray</p>
+  return `${plate("art/dawn-path.jpg", "A person walking a dirt path through green hills toward the sunrise.", "Your place on the path is still here.")}
+    ${livingPath(countAnswers(state.answers) / 100)}
+    <p class="eyebrow">Marcus Murray</p>
     <h1 id="greet"></h1>
     <p>${esc(resume)}</p>
     ${weekHtml()}
+    ${stonesHtml()}
     <p class="quiet">${count ? `${count} day${count === 1 ? "" : "s"} in a row.` : "Show up today and the count begins again."} Best: ${state.bestStreak || 0}.</p>
     ${honorHtml()}
     <div class="actions">
@@ -346,7 +358,8 @@ function partScreen() {
     </div>`;
   }).join("");
   const ready = partReady(state.part);
-  return `<p class="eyebrow">Part ${part.id} of 14</p>
+  return `${livingPath(countAnswers(state.answers) / 100)}
+    <p class="eyebrow">Part ${part.id} of 14</p>
     <h1>${esc(part.name)}</h1>
     <form data-part-form>
       ${questions}
@@ -362,9 +375,17 @@ function partScreen() {
 function pauseScreen() {
   const part = PARTS[state.pauseAfter];
   const lineIndex = part.id <= 11 ? part.id - 1 : 12;
-  return `<p class="eyebrow">Part ${part.id} saved · ${countAnswers(state.answers)} of 100</p>
+  const next = PARTS[Math.min(state.pauseAfter + 1, PARTS.length - 1)];
+  return `${plate("art/evening-lantern.jpg", "A lit lantern on a wooden table beside a blank page.", "Leave the light on. Tomorrow is a fine time to continue.")}
+    ${livingPath(countAnswers(state.answers) / 100)}
+    <p class="eyebrow">Part ${part.id} saved · ${countAnswers(state.answers)} of 100</p>
     <h1>${esc(PAUSE_LINES[lineIndex])}</h1>
     <p>Your place is saved on this device. You can close this and come back, or keep going now.</p>
+    <aside class="return-card">
+      <p class="eyebrow">Come back tomorrow</p>
+      <p>Part ${next.id}, ${esc(next.name)}, will be waiting. A new note arrives each morning, and every answer stays on this device.</p>
+      <button class="btn secondary" type="button" data-share="kept">Save this moment</button>
+    </aside>
     <div class="actions">
       <button class="btn secondary" type="button" data-action="back">Back</button>
       <button class="btn" type="button" data-action="continue">Keep going</button>
@@ -376,10 +397,13 @@ function milestoneScreen() {
   const kind = state.milestoneKind;
   const title = kind === 90 ? "Ten questions to your roadmap." : "Halfway there.";
   const sub = kind === 90 ? PAUSE_LINES[11] : PAUSE_LINES[13];
-  return `<p class="eyebrow">${kind} of 100</p>
+  const caption = kind === 90 ? "Ten questions left. The door is close." : "Halfway is a place, not a delay.";
+  return `${plate("art/open-compass.jpg", "An open brass compass on a hand-drawn map.", caption)}
+    ${livingPath(kind / 100)}
+    <p class="eyebrow">${kind} of 100</p>
     <h1>${esc(title)}</h1>
     <p class="note-line">${esc(sub)}</p>
-    <button class="text-btn" type="button" data-share="${kind === 90 ? "ninety" : "halfway"}">Save this moment</button>
+    <button class="btn secondary" type="button" data-share="${kind === 90 ? "ninety" : "halfway"}">Save this moment</button>
     <div class="actions">
       <button class="btn secondary" type="button" data-action="back">Back</button>
       <button class="btn" type="button" data-action="continue">Continue</button>
@@ -387,7 +411,8 @@ function milestoneScreen() {
 }
 
 function buildingScreen() {
-  return `<p class="eyebrow">100 of 100</p>
+  return `${plate("art/open-door.jpg", "An open wooden door with morning light and a path beyond.", "Your answers are becoming a path.")}
+    <p class="eyebrow">100 of 100</p>
     <h1>Building your roadmap</h1>
     <p>Putting your answers in order.</p>
     <div class="build-bar" aria-hidden="true"><span></span></div>
@@ -403,7 +428,8 @@ function reportScreen() {
   const previous = previousSummary();
   const planDay = state.completedAt ? planDayNumber(state.completedAt, new Date()) : null;
   const phase = planDay ? planPhase(planDay) : null;
-  return renderReport(result, {
+  const arrival = `${plate("art/open-door.jpg", "An open wooden door with morning light and a path beyond.", "This roadmap is yours to keep, print, or share.")}${livingPath(1)}`;
+  return arrival + renderReport(result, {
     dateLabel: formatDate(state.completedAt),
     planDay,
     phaseId: phase && phase.id !== "beyond" ? phase.id : planDay > 90 ? "beyond" : "",
@@ -421,7 +447,8 @@ function practiceScreen() {
     ? `<h2>${esc(result.improve[0] ? result.improve[0].name : "Use your gift")}</h2><p>${esc(practiceText(result))}</p>`
     : `<p>Answer the next part. That is enough for today.</p>
        <button class="btn" type="button" data-action="continue">Continue the assessment</button>`;
-  return `<p class="eyebrow">Today's note</p>
+  return `${plate("art/evening-lantern.jpg", "A lit lantern on a wooden table beside a blank page.", "One small faithfulness is enough for today.")}
+    <p class="eyebrow">Today's note</p>
     <h1 class="note-line">${esc(note)}</h1>
     ${body}
     <div class="actions">
@@ -437,7 +464,8 @@ function bookScreen() {
       <p>The 15-minute conversation is better once your number and your path are on the page.</p>
       <button class="btn" type="button" data-action="continue">Continue the assessment</button>`;
   }
-  return `<p class="eyebrow">Marcus Murray</p>
+  return `${plate("art/evening-lantern.jpg", "A lit lantern on a wooden table beside a blank page.", "Bring your number, your path, and one real question.")}
+    <p class="eyebrow">Marcus Murray</p>
     <h1>A free 15-minute conversation</h1>
     <p>Bring three things: your Capacity for Change number, the path at the top of your roadmap, and one question you actually want answered.</p>
     <p>Your answers never leave this device, so have this page open when you talk. Nothing here is sent anywhere. If you copy the summary, it stays on your clipboard until you paste it somewhere you choose.</p>
@@ -644,6 +672,16 @@ function cardCopy(kind, result) {
       words: `I have shown up ${count} days in a row for Activate Your Next, an assessment by Marcus Murray.`,
     };
   }
+  if (kind === "kept") {
+    const part = PARTS[state.pauseAfter] || PARTS[0];
+    const lineIndex = part.id <= 11 ? part.id - 1 : 12;
+    return {
+      kicker: `Part ${part.id} saved`,
+      title: "I kept going.",
+      body: PAUSE_LINES[lineIndex],
+      words: `${PAUSE_LINES[lineIndex]} Activate Your Next, an assessment by Marcus Murray.`,
+    };
+  }
   if (kind === "halfway") {
     return {
       kicker: "50 of 100",
@@ -685,45 +723,86 @@ function cardCopy(kind, result) {
   };
 }
 
+const PLATES = {
+  dawn: "art/dawn-path.jpg",
+  lantern: "art/evening-lantern.jpg",
+  compass: "art/open-compass.jpg",
+  door: "art/open-door.jpg",
+};
+const plateImages = {};
+for (const [key, src] of Object.entries(PLATES)) {
+  const image = new Image();
+  image.src = src;
+  plateImages[key] = image;
+}
+
+function plateFor(kind) {
+  if (kind === "streak" || kind === "kept") return plateImages.lantern;
+  if (kind === "halfway" || kind === "ninety") return plateImages.compass;
+  if (kind === "path" || kind === "cci") return plateImages.door;
+  return plateImages.dawn;
+}
+
+function coverCrop(context, image, width, height) {
+  const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+  const drawnWidth = image.naturalWidth * scale;
+  const drawnHeight = image.naturalHeight * scale;
+  context.drawImage(image, (width - drawnWidth) / 2, (height - drawnHeight) / 2, drawnWidth, drawnHeight);
+}
+
 function drawCard(kind, result) {
   const canvas = document.getElementById("card");
   const copy = cardCopy(kind, result);
   const context = canvas.getContext("2d");
-  context.fillStyle = "#f7f3eb";
-  context.fillRect(0, 0, 1080, 1350);
-  context.fillStyle = "#1f3b31";
-  context.fillRect(0, 0, 1080, 220);
-  context.fillStyle = "#f7f3eb";
-  context.font = "600 42px Georgia, serif";
-  context.fillText("ACTIVATE YOUR NEXT", 72, 110);
-  context.font = "32px Georgia, serif";
-  context.fillText("Marcus Murray", 72, 168);
-  context.fillStyle = "#6e3a22";
-  context.font = "700 36px Georgia, serif";
-  context.fillText(copy.kicker.toUpperCase(), 72, 320);
-  context.fillStyle = "#1c1712";
-  context.font = kind === "cci" ? "600 220px Georgia, serif" : "600 84px Georgia, serif";
-  const titleLines = wrapText(context, copy.title, 920);
-  let y = kind === "cci" ? 620 : 460;
-  for (const line of titleLines) {
-    context.fillText(line, 72, y);
-    y += kind === "cci" ? 200 : 96;
-  }
-  context.font = "42px Georgia, serif";
-  context.fillStyle = "#3a322b";
-  for (const line of wrapText(context, copy.body, 920)) {
-    context.fillText(line, 72, y + 20);
-    y += 58;
-  }
-  context.strokeStyle = "#a68456";
-  context.lineWidth = 6;
-  context.beginPath();
-  context.moveTo(72, 1180);
-  context.lineTo(360, 1180);
-  context.stroke();
-  context.fillStyle = "#5c534a";
-  context.font = "32px Georgia, serif";
-  context.fillText("For self-reflection. Not a promise of income.", 72, 1260);
+  const image = plateFor(kind);
+  const paint = () => {
+    context.fillStyle = "#f7f3eb";
+    context.fillRect(0, 0, 1080, 1350);
+    if (image && image.complete && image.naturalWidth) {
+      coverCrop(context, image, 1080, 620);
+      const fade = context.createLinearGradient(0, 430, 0, 680);
+      fade.addColorStop(0, "rgba(247, 243, 235, 0)");
+      fade.addColorStop(1, "#f7f3eb");
+      context.fillStyle = fade;
+      context.fillRect(0, 430, 1080, 250);
+    } else {
+      context.fillStyle = "#1f3b31";
+      context.fillRect(0, 0, 1080, 220);
+    }
+    context.fillStyle = "#1c1712";
+    context.font = "600 34px Georgia, serif";
+    context.fillText("Activate Your Next  ·  Marcus Murray", 72, 740);
+    context.fillStyle = "#6e3a22";
+    context.font = "700 32px Georgia, serif";
+    context.fillText(copy.kicker.toUpperCase(), 72, 810);
+    context.fillStyle = "#1c1712";
+    const big = kind === "cci";
+    context.font = big ? "600 150px Georgia, serif" : "600 68px Georgia, serif";
+    let y = big ? 980 : 900;
+    for (const line of wrapText(context, copy.title, 920)) {
+      if (y > 1080) break;
+      context.fillText(line, 72, y);
+      y += big ? 150 : 78;
+    }
+    context.font = "40px Georgia, serif";
+    context.fillStyle = "#3a322b";
+    for (const line of wrapText(context, copy.body, 920)) {
+      if (y > 1160) break;
+      context.fillText(line, 72, y + 16);
+      y += 52;
+    }
+    context.strokeStyle = "#a68456";
+    context.lineWidth = 6;
+    context.beginPath();
+    context.moveTo(72, 1224);
+    context.lineTo(360, 1224);
+    context.stroke();
+    context.fillStyle = "#5c534a";
+    context.font = "30px Georgia, serif";
+    context.fillText("For self-reflection. Not a promise of income.", 72, 1288);
+  };
+  paint();
+  if (image && !image.complete) image.addEventListener("load", paint, { once: true });
   sharePayload = copy;
   document.getElementById("share-words").textContent = copy.words;
 }

@@ -346,7 +346,7 @@ export function renderReport(result, extras = {}) {
       <p class="index-label">${esc(result.cciLabel)}</p>
       <p>${esc(cciParagraph(result.cciLabel))}</p>
       ${comparison}
-      <p class="share-row no-print"><button type="button" class="text-btn" data-share="cci">Save this number</button></p>
+      <p class="share-row no-print"><button type="button" class="btn secondary" data-share="cci">Save this number</button></p>
     </section>
 
     <section>
@@ -357,7 +357,7 @@ export function renderReport(result, extras = {}) {
     <section>
       <h2>Your gifts and strengths</h2>
       ${gifts}
-      ${result.topTag ? `<p class="share-row no-print"><button type="button" class="text-btn" data-share="gift">Save your strongest gift</button></p>` : ""}
+      ${result.topTag ? `<p class="share-row no-print"><button type="button" class="btn secondary" data-share="gift">Save your strongest gift</button></p>` : ""}
     </section>
 
     <section>
@@ -394,7 +394,7 @@ export function renderReport(result, extras = {}) {
     <section class="path-callout">
       <h2>Your strongest combined path</h2>
       <p class="path-line">${esc(result.strongest)}</p>
-      <p class="share-row no-print"><button type="button" class="text-btn" data-share="path">Save this path</button></p>
+      <p class="share-row no-print"><button type="button" class="btn secondary" data-share="path">Save this path</button></p>
     </section>
 
     <section>

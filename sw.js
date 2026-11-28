@@ -1,4 +1,4 @@
-const CACHE = "activate-your-next-v2";
+const CACHE = "activate-your-next-v3";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -13,6 +13,11 @@ self.addEventListener("install", (event) => {
       "./data/questions.js",
       "./data/scoring.js",
       "./data/stickiness.js",
+      "./art.js",
+      "./art/dawn-path.jpg",
+      "./art/evening-lantern.jpg",
+      "./art/open-compass.jpg",
+      "./art/open-door.jpg",
     ])).then(() => self.skipWaiting())
   );
 });
