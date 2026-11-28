@@ -333,11 +333,11 @@ export function renderReport(result, extras = {}) {
   return `<article class="report">
     ${honesty}
     <header class="cover">
-      <p class="eyebrow">Activate Your Next</p>
+      <p class="eyebrow">ActivateYourNext</p>
       <h1>Your Next Roadmap</h1>
       ${name ? `<p class="who">${esc(name)}</p>` : ""}
       ${dateLabel ? `<p class="date">${esc(dateLabel)}</p>` : ""}
-      <p class="byline">An assessment by Marcus Murray</p>
+      <p class="byline">By M. Murray, No Time to Waste podcast</p>
     </header>
 
     <section>
@@ -421,5 +421,5 @@ export function renderReport(result, extras = {}) {
 export function summaryText(result, dateLabel) {
   const name = result.context.name ? `${result.context.name}\n` : "";
   const gift = result.topTag ? result.topTag.report : "Still taking shape";
-  return `${name}Activate Your Next — Capacity for Change\n${dateLabel}\nCapacity for Change: ${result.cciRounded} (${result.cciLabel})\nStrongest gift: ${gift}\n${result.strongest}\nI would like a 15-minute conversation with Mr. Murray.\nThis number is a fit estimate, not a promise of income.`;
+  return `${name}ActivateYourNext — Capacity for Change\n${dateLabel}\nCapacity for Change: ${result.cciRounded} (${result.cciLabel})\nStrongest gift: ${gift}\n${result.strongest}\nI would like a 15-minute conversation with Mr. Murray.\nThis number is a fit estimate, not a promise of income.`;
 }

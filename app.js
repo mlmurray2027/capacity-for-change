@@ -286,8 +286,7 @@ function homeScreen() {
   if (isFresh()) {
     return `${plate("art/dawn-path.jpg", "A person walking a dirt path through green hills toward the sunrise.", "The next season starts with one honest step.")}
       ${livingPath(0)}
-      <p class="eyebrow">Marcus Murray</p>
-      <h1>Activate Your Next</h1>
+      <h1>ActivateYourNext</h1>
       <p class="deck">100-Question Capacity for Change Assessment</p>
       <p>This is a 100-question look at your capacity for change, for the years when a traditional job no longer fits the whole of you.</p>
       <p>It takes about 25 to 35 minutes. Every answer is a choice. You leave with Your Next Roadmap: 3 industries, 3 ways to earn, and 3 services, plus a 30/60/90-day plan.</p>
@@ -318,7 +317,6 @@ function homeScreen() {
     : `Part ${firstGap() + 1} is waiting. About ${minutes} minute${minutes === 1 ? "" : "s"} if you keep a steady pace.`;
   return `${plate("art/dawn-path.jpg", "A person walking a dirt path through green hills toward the sunrise.", "Your place on the path is still here.")}
     ${livingPath(countAnswers(state.answers) / 100)}
-    <p class="eyebrow">Marcus Murray</p>
     <h1 id="greet"></h1>
     <p>${esc(resume)}</p>
     ${weekHtml()}
@@ -465,7 +463,6 @@ function bookScreen() {
       <button class="btn" type="button" data-action="continue">Continue the assessment</button>`;
   }
   return `${plate("art/evening-lantern.jpg", "A lit lantern on a wooden table beside a blank page.", "Bring your number, your path, and one real question.")}
-    <p class="eyebrow">Marcus Murray</p>
     <h1>A free 15-minute conversation</h1>
     <p>Bring three things: your Capacity for Change number, the path at the top of your roadmap, and one question you actually want answered.</p>
     <p>Your answers never leave this device, so have this page open when you talk. Nothing here is sent anywhere. If you copy the summary, it stays on your clipboard until you paste it somewhere you choose.</p>
@@ -507,10 +504,10 @@ function focusHeading() {
   if (!heading) return;
   heading.setAttribute("tabindex", "-1");
   heading.focus();
-  const title = heading.textContent || "Activate Your Next";
+  const title = heading.textContent || "ActivateYourNext";
   document.title = state.screen === "home"
-    ? "Activate Your Next: Capacity for Change Assessment"
-    : `${title} · Activate Your Next`;
+    ? "ActivateYourNext: Capacity for Change Assessment"
+    : `${title} · ActivateYourNext`;
   announce(title);
 }
 
@@ -669,7 +666,7 @@ function cardCopy(kind, result) {
       kicker: "Day streak",
       title: `${count} day${count === 1 ? "" : "s"} in a row`,
       body: "Showing up is the skill. The rest can be learned.",
-      words: `I have shown up ${count} days in a row for Activate Your Next, an assessment by Marcus Murray.`,
+      words: `I have shown up ${count} days in a row for ActivateYourNext. By M. Murray, No Time to Waste podcast.`,
     };
   }
   if (kind === "kept") {
@@ -679,7 +676,7 @@ function cardCopy(kind, result) {
       kicker: `Part ${part.id} saved`,
       title: "I kept going.",
       body: PAUSE_LINES[lineIndex],
-      words: `${PAUSE_LINES[lineIndex]} Activate Your Next, an assessment by Marcus Murray.`,
+      words: `${PAUSE_LINES[lineIndex]} ActivateYourNext. By M. Murray, No Time to Waste podcast.`,
     };
   }
   if (kind === "halfway") {
@@ -687,7 +684,7 @@ function cardCopy(kind, result) {
       kicker: "50 of 100",
       title: "Halfway there.",
       body: "What you are uncovering was in you all along.",
-      words: "Halfway through Activate Your Next. What I am uncovering was in me all along. An assessment by Marcus Murray.",
+      words: "Halfway through ActivateYourNext. What I am uncovering was in me all along. By M. Murray, No Time to Waste podcast.",
     };
   }
   if (kind === "ninety") {
@@ -695,16 +692,16 @@ function cardCopy(kind, result) {
       kicker: "90 of 100",
       title: "Ten questions to your roadmap.",
       body: "The map is close enough to walk toward.",
-      words: "Ten questions from my Activate Your Next roadmap. An assessment by Marcus Murray.",
+      words: "Ten questions from my ActivateYourNext roadmap. By M. Murray, No Time to Waste podcast.",
     };
   }
-  if (!result) return { kicker: "Activate Your Next", title: "Your next", body: "An assessment by Marcus Murray.", words: "" };
+  if (!result) return { kicker: "ActivateYourNext", title: "Your next", body: "By M. Murray, No Time to Waste podcast.", words: "" };
   if (kind === "gift" && result.topTag) {
     return {
       kicker: "Strongest gift",
       title: result.topTag.report,
       body: result.topTag.clause.charAt(0).toUpperCase() + result.topTag.clause.slice(1) + ".",
-      words: `My strongest gift on Activate Your Next is ${result.topTag.report}: ${result.topTag.clause}. An assessment by Marcus Murray.`,
+      words: `My strongest gift on ActivateYourNext is ${result.topTag.report}: ${result.topTag.clause}. By M. Murray, No Time to Waste podcast.`,
     };
   }
   if (kind === "path") {
@@ -712,14 +709,14 @@ function cardCopy(kind, result) {
       kicker: "Strongest path",
       title: "Your next",
       body: result.strongest,
-      words: `${result.strongest} Activate Your Next, an assessment by Marcus Murray.`,
+      words: `${result.strongest} ActivateYourNext. By M. Murray, No Time to Waste podcast.`,
     };
   }
   return {
     kicker: "Capacity for Change",
     title: String(result.cciRounded),
     body: result.cciLabel,
-    words: `My Capacity for Change is ${result.cciRounded}, ${result.cciLabel}. Activate Your Next, an assessment by Marcus Murray. A fit estimate, not a promise of income.`,
+    words: `My Capacity for Change is ${result.cciRounded}, ${result.cciLabel}. ActivateYourNext. By M. Murray, No Time to Waste podcast. A fit estimate, not a promise of income.`,
   };
 }
 
@@ -771,7 +768,10 @@ function drawCard(kind, result) {
     }
     context.fillStyle = "#1c1712";
     context.font = "600 34px Georgia, serif";
-    context.fillText("Activate Your Next  ·  Marcus Murray", 72, 740);
+    context.fillText("ActivateYourNext", 72, 720);
+    context.font = "32px Georgia, serif";
+    context.fillStyle = "#3a322b";
+    context.fillText("By M. Murray, No Time to Waste podcast", 72, 768);
     context.fillStyle = "#6e3a22";
     context.font = "700 32px Georgia, serif";
     context.fillText(copy.kicker.toUpperCase(), 72, 810);
@@ -818,11 +818,11 @@ async function shareNative() {
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
   const file = new File([blob], "activate-your-next.png", { type: "image/png" });
   if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-    await navigator.share({ title: "Activate Your Next", text: words, files: [file] });
+    await navigator.share({ title: "ActivateYourNext", text: words, files: [file] });
     return;
   }
   if (navigator.share) {
-    await navigator.share({ title: "Activate Your Next", text: words });
+    await navigator.share({ title: "ActivateYourNext", text: words });
     return;
   }
   downloadCard();

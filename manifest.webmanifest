@@ -1,7 +1,7 @@
 {
-  "name": "Activate Your Next",
+  "name": "ActivateYourNext",
   "short_name": "Your Next",
-  "description": "A 100-question Capacity for Change assessment by Marcus Murray. Answers stay on your device.",
+  "description": "A 100-question Capacity for Change assessment. Answers stay on your device.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

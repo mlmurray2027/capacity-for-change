@@ -94,6 +94,8 @@ a { color: var(--accent); }
   gap: 1rem;
 }
 
+.lockup { flex: 1 1 12rem; min-width: 0; }
+
 .brand {
   margin: 0;
   font-size: 1.15rem;
